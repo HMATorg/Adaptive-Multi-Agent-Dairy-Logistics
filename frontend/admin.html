@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DairyFlow AI — Platform Operations &amp; ML Analytics</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DF</div>
+      <div>
+        <h1>DairyFlow AI — Platform Administration &amp; ML Intelligence</h1>
+        <small>Tenant Access Control &bull; Cold-Chain ROI &bull; Model Benchmarks &amp; Audit Logs</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="ws-status-pill" class="ws-pill offline"><span class="ws-dot"></span> Connecting...</span>
+      <span class="badge badge-role">Platform Admin</span>
+      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Live Feed</button>
+      <button class="btn btn-outline-light btn-sm" onclick="AccountModal.open()">Account</button>
+      <a class="btn btn-outline-light btn-sm" href="/company.html">Distributor View</a>
+      <button class="btn btn-outline-light btn-sm" onclick="API.logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live System Health Monitor -->
+    <div id="admin-health-banner" class="alert-banner mb-2">Checking live system health, database connectivity, and ML artifacts...</div>
+
+    <!-- Live Cold-Chain Impact & ROI Strip -->
+    <section class="grid-4 mb-2">
+      <div class="kpi-card emerald">
+        <div class="kpi-label">Cartons Protected</div>
+        <div class="kpi-value" id="adm-protected">-</div>
+        <div class="kpi-meta" id="adm-waste">Est. Waste Reduction: -</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Est. Cost Saved</div>
+        <div class="kpi-value" id="adm-cost">-</div>
+        <div class="kpi-meta" id="adm-cost-usd">USD equivalent</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Adaptive Re-Allocations</div>
+        <div class="kpi-value" id="adm-adapt">-</div>
+        <div class="kpi-meta" id="adm-fefo">FEFO Compliance: -</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Delivery Distance</div>
+        <div class="kpi-value" id="adm-dist">-</div>
+        <div class="kpi-meta" id="adm-eff">Route Efficiency Saved: -</div>
+      </div>
+    </section>
+
+    <!-- ML Performance KPIs -->
+    <section class="grid-3 mb-2" id="ml-summary-cards">
+      <div class="kpi-card">
+        <div class="kpi-label">Agent 1: Demand Model (Weekly Pipeline)</div>
+        <div class="kpi-value" id="metric-demand-r2">-</div>
+        <div class="kpi-meta" id="metric-demand-meta">Loading metrics...</div>
+      </div>
+      <div class="kpi-card emerald">
+        <div class="kpi-label">Agent 2 (Operational): Cold-Chain Risk</div>
+        <div class="kpi-value" id="metric-ops-acc">-</div>
+        <div class="kpi-meta" id="metric-ops-meta"><span class="badge badge-telemetry">5-Category Cold-Chain</span> Loading...</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Agent 2 (Lab QC): Milk Quality Classifier</div>
+        <div class="kpi-value" id="metric-lab-acc">-</div>
+        <div class="kpi-meta" id="metric-lab-meta"><span class="badge badge-authentic">Physicochemical QC</span> Loading...</div>
+      </div>
+    </section>
+
+    <!-- User Management -->
+    <section class="card mb-2">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Registered Platform Accounts</h2>
+          <p class="card-subtitle">Activate or deactivate user accounts</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadAdminData()">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Organization</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Evaluation Charts Gallery -->
+    <section class="card mb-2">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Pre-Trained ML Model Evaluation Reports</h2>
+          <p class="card-subtitle">Rendered directly from <code>dairy_logistics_artifacts/reports/</code></p>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <h4 class="mb-1">Demand Prediction Evaluation</h4>
+          <img class="report-img" src="/reports/demand_evaluation.png" alt="Demand Evaluation Chart" />
+        </div>
+        <div>
+          <h4 class="mb-1">Operational Spoilage Confusion Matrix</h4>
+          <img class="report-img" src="/reports/spoilage_operational_cm.png" alt="Operational Spoilage Confusion Matrix" />
+        </div>
+        <div>
+          <h4 class="mb-1">Lab Milk Quality Confusion Matrix</h4>
+          <img class="report-img" src="/reports/spoilage_lab_cm.png" alt="Lab Milk Quality Confusion Matrix" />
+        </div>
+      </div>
+    </section>
+
+    <!-- LangGraph Workflow Audit Log -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">LangGraph Workflow Coordinator — Execution Audit Log</h2>
+          <p class="card-subtitle">Recent multi-agent runs, adaptive triggers, and selected warehouse/route decisions</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Run ID</th>
+              <th>Order</th>
+              <th>Trigger Reason</th>
+              <th>Algorithm</th>
+              <th>Result Summary</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="audit-logs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Activity Feed Drawer -->
+  <aside id="activity-drawer" class="activity-drawer">
+    <div class="activity-drawer-header">
+      <strong>Global Real-Time Event Stream</strong>
+      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Close</button>
+    </div>
+    <div id="activity-feed-body" class="activity-drawer-body"></div>
+  </aside>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

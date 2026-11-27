@@ -1,0 +1,78 @@
+{
+  "selected_model": "RandomForestClassifier",
+  "dataset_source": "software_simulated_cold_chain_prototype",
+  "is_simulated_prototype": true,
+  "transparency_notice": "Trained on software-simulated cold-chain temperature scenarios for prototype demonstration; not live IoT sensor validation.",
+  "cold_chain_specs": {
+    "Milk": {
+      "opt_min_c": 1.0,
+      "opt_max_c": 4.0,
+      "typical_shelf_days": 10
+    },
+    "Yogurt": {
+      "opt_min_c": 1.0,
+      "opt_max_c": 4.0,
+      "typical_shelf_days": 21
+    },
+    "Butter": {
+      "opt_min_c": 1.0,
+      "opt_max_c": 5.0,
+      "typical_shelf_days": 60
+    },
+    "Ice Cream": {
+      "opt_min_c": -20.0,
+      "opt_max_c": -15.0,
+      "typical_shelf_days": 90
+    },
+    "Cheese": {
+      "opt_min_c": 2.0,
+      "opt_max_c": 8.0,
+      "typical_shelf_days": 45
+    }
+  },
+  "categorical_features": [
+    "product_category"
+  ],
+  "numeric_features": [
+    "storage_temp_c",
+    "storage_duration_days",
+    "days_until_expiry",
+    "shelf_life_days",
+    "temp_deviation_c",
+    "shelf_used_ratio"
+  ],
+  "label_mapping": {
+    "0": "Low Risk",
+    "1": "Medium Risk",
+    "2": "High Risk"
+  },
+  "evaluation_comparison": [
+    {
+      "model": "DecisionTreeClassifier",
+      "accuracy": 0.96,
+      "macro_precision": 0.9586,
+      "macro_recall": 0.9596,
+      "macro_f1": 0.9588,
+      "high_risk_recall": 0.9542,
+      "high_risk_f1": 0.9665
+    },
+    {
+      "model": "RandomForestClassifier",
+      "accuracy": 0.9667,
+      "macro_precision": 0.9653,
+      "macro_recall": 0.9654,
+      "macro_f1": 0.9653,
+      "high_risk_recall": 0.9593,
+      "high_risk_f1": 0.9679
+    },
+    {
+      "model": "XGBClassifier",
+      "accuracy": 0.9625,
+      "macro_precision": 0.961,
+      "macro_recall": 0.9612,
+      "macro_f1": 0.961,
+      "high_risk_recall": 0.9593,
+      "high_risk_f1": 0.9654
+    }
+  ]
+}

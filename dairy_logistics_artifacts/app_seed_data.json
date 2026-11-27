@@ -1,0 +1,111 @@
+{
+  "company": {
+    "company_id": "COMP-ABC",
+    "name": "ABC Dairy Company",
+    "warehouses": [
+      {
+        "warehouse_id": "WH-A",
+        "name": "Warehouse A (North Hub)",
+        "node": "WH_A",
+        "lat": 28.4212,
+        "lon": 70.2989
+      },
+      {
+        "warehouse_id": "WH-B",
+        "name": "Warehouse B (Central Cold Hub)",
+        "node": "WH_B",
+        "lat": 28.431,
+        "lon": 70.315
+      },
+      {
+        "warehouse_id": "WH-C",
+        "name": "Warehouse C (South Depot)",
+        "node": "WH_C",
+        "lat": 28.405,
+        "lon": 70.33
+      }
+    ]
+  },
+  "retailer": {
+    "retailer_id": "RET-001",
+    "name": "FreshMart Supermarket",
+    "node": "SUPERMARKET_1",
+    "lat": 28.445,
+    "lon": 70.342
+  },
+  "batches": [
+    {
+      "batch_id": "MILK-A01",
+      "warehouse_id": "WH-A",
+      "product_category": "Milk",
+      "quantity_cartons": 60,
+      "storage_temp_c": 3.0,
+      "storage_duration_days": 2,
+      "days_until_expiry": 15,
+      "shelf_life_days": 17,
+      "expiry_date": "2026-12-15",
+      "is_simulated_temp": true
+    },
+    {
+      "batch_id": "MILK-B01",
+      "warehouse_id": "WH-B",
+      "product_category": "Milk",
+      "quantity_cartons": 150,
+      "storage_temp_c": 3.2,
+      "storage_duration_days": 3,
+      "days_until_expiry": 7,
+      "shelf_life_days": 10,
+      "expiry_date": "2026-11-20",
+      "is_simulated_temp": true
+    },
+    {
+      "batch_id": "MILK-C01",
+      "warehouse_id": "WH-C",
+      "product_category": "Milk",
+      "quantity_cartons": 120,
+      "storage_temp_c": 14.5,
+      "storage_duration_days": 8,
+      "days_until_expiry": 2,
+      "shelf_life_days": 10,
+      "expiry_date": "2026-11-10",
+      "is_simulated_temp": true
+    }
+  ],
+  "sample_road_network_edges": [
+    [
+      "WH_A",
+      "JUNC_1",
+      4.2
+    ],
+    [
+      "WH_B",
+      "JUNC_1",
+      2.8
+    ],
+    [
+      "WH_B",
+      "JUNC_2",
+      3.5
+    ],
+    [
+      "WH_C",
+      "JUNC_2",
+      5.1
+    ],
+    [
+      "JUNC_1",
+      "JUNC_3",
+      3.0
+    ],
+    [
+      "JUNC_2",
+      "JUNC_3",
+      2.4
+    ],
+    [
+      "JUNC_3",
+      "SUPERMARKET_1",
+      2.1
+    ]
+  ]
+}

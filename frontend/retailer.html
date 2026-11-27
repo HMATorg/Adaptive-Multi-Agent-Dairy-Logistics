@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DairyFlow AI — Retail Procurement Portal</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DF</div>
+      <div>
+        <h1 id="retailer-header-name">DairyFlow AI — Retail Procurement Portal</h1>
+        <small>Select a Verified Dairy Supplier &bull; Autonomous Cold-Chain Fulfillment &amp; Delivery Tracking</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="ws-status-pill" class="ws-pill offline"><span class="ws-dot"></span> Connecting...</span>
+      <span class="badge badge-role" id="retailer-user-badge">Retail Buyer</span>
+      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Live Feed</button>
+      <button class="btn btn-outline-light btn-sm" onclick="AccountModal.open()">Account</button>
+      <button class="btn btn-outline-light btn-sm" onclick="API.logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="alert-banner">
+      <strong>Seamless Supplier Fulfillment:</strong> Select your preferred <strong>Dairy Supplier</strong> and products below.
+      Our autonomous 4-agent cold-chain engine verifies freshness, applies FEFO batch selection, and optimizes delivery routing in real time.
+    </div>
+
+    <div id="retailer-adaptive-banner" class="alert-banner adaptive" style="display:none;"></div>
+
+    <!-- Step 1: Select Dairy Company -->
+    <section class="card mb-2">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Step 1: Select a Dairy Company</h2>
+          <p class="card-subtitle">Browse registered cold-chain dairy suppliers</p>
+        </div>
+      </div>
+      <div id="companies-grid" class="grid-2">Loading suppliers...</div>
+    </section>
+
+    <!-- Step 2 & 3: Catalog & Place Order -->
+    <section class="grid-2 mb-2">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="catalog-title">Step 2: Available Dairy Products</h2>
+            <p class="card-subtitle">Aggregated safe inventory across supplier network (5 dairy categories)</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Category</th><th>Product</th><th>Unit Price</th><th>Availability</th><th>Select</th></tr>
+            </thead>
+            <tbody id="catalog-tbody">
+              <tr><td colspan="5" class="text-muted">Select a dairy company above to browse products.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Step 3: Submit Dairy Order</h2>
+            <p class="card-subtitle">Triggers LangGraph 4-Agent Coordinator + Live WebSocket Push</p>
+          </div>
+        </div>
+        <form id="place-order-form">
+          <div class="form-group">
+            <label>Selected Dairy Company</label>
+            <input id="order-company-display" class="form-control" readonly placeholder="Select a supplier in Step 1" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Dairy Category</label>
+              <select id="order-category" class="form-control" required>
+                <option value="Milk">Milk</option>
+                <option value="Yogurt">Yogurt</option>
+                <option value="Butter">Butter</option>
+                <option value="Ice Cream">Ice Cream</option>
+                <option value="Cheese">Cheese</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Quantity (Cartons)</label>
+              <input id="order-qty" type="number" min="1" max="5000" value="100" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Delivery Destination</label>
+              <select id="order-destination" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label>Routing Algorithm</label>
+              <select id="order-algo" class="form-control">
+                <option value="dijkstra">Dijkstra's Algorithm</option>
+                <option value="astar">A* Search (Haversine)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <div class="flex-between">
+              <label style="font-size:0.8rem;font-weight:600;color:var(--slate);">Optional: Click Map to Pin Custom Delivery Location</label>
+              <button type="button" class="btn btn-outline btn-sm" onclick="useMyLocationForDelivery()">Use My GPS</button>
+            </div>
+            <div id="retailer-picker-map" class="picker-map"></div>
+            <div id="custom-gps-note" class="text-muted" style="font-size:0.76rem;">Using selected dropdown destination. Click map to pin a custom store GPS location.</div>
+          </div>
+
+          <div class="alert-banner" style="padding:0.55rem 0.85rem;margin-bottom:0.8rem;">
+            Estimated Order Total: <strong id="order-total-preview">$0.00</strong>
+            <span class="text-muted">(B2B Net Invoice Settlement)</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Place Order &amp; Run Multi-Agent Allocation</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Step 4: Live Order Tracker -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Step 4: Live Order &amp; Delivery Tracker</h2>
+          <p class="card-subtitle">Auto-updates in real time via WebSocket when company dispatches or adapts allocation</p>
+        </div>
+        <div class="flex-gap">
+          <select id="retailer-order-filter" class="form-control" style="width:auto;padding:0.35rem 0.6rem;font-size:0.8rem;" onchange="renderRetailerOrders()">
+            <option value="ALL">All Orders</option>
+            <option value="Allocated">Allocated</option>
+            <option value="Dispatched">Dispatched</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-outline btn-sm" onclick="loadRetailerOrders()">Refresh Orders</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Dairy Company</th>
+              <th>Product &amp; Qty</th>
+              <th>Total</th>
+              <th>Destination</th>
+              <th>Order Status</th>
+              <th>Payment Status</th>
+              <th>Delivery Estimate</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="retailer-orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Activity Feed Drawer -->
+  <aside id="activity-drawer" class="activity-drawer">
+    <div class="activity-drawer-header">
+      <strong>Live Order Activity Feed</strong>
+      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Close</button>
+    </div>
+    <div id="activity-feed-body" class="activity-drawer-body"></div>
+  </aside>
+
+  <!-- Modify Order Modal -->
+  <div id="edit-order-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title" id="edit-order-title">Update Quantity / Destination</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeEditModal()">Close</button>
+      </div>
+      <form id="edit-order-form">
+        <input type="hidden" id="edit-order-id" />
+        <div class="form-group">
+          <label>New Quantity (Cartons)</label>
+          <input id="edit-order-qty" type="number" min="1" max="5000" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label>New Delivery Destination</label>
+          <select id="edit-order-dest" class="form-control" required></select>
+        </div>
+        <div class="flex-gap mt-2">
+          <button type="submit" class="btn btn-primary">Save &amp; Adaptively Recalculate</button>
+          <button type="button" class="btn btn-outline" onclick="closeEditModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/retailer.js"></script>
+</body>
+</html>

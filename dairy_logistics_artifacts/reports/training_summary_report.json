@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-11-24T19:49:09.567246Z",
+  "demand_agent": {
+    "model": "XGBRegressor_TrainValRefit",
+    "mae": 4.023,
+    "rmse": 5.118,
+    "mape_nonzero_pct": 2.6,
+    "r2": 0.988
+  },
+  "spoilage_track_a_authentic": {
+    "model": "RandomForestClassifier",
+    "accuracy": 0.9412,
+    "macro_precision": 0.9583,
+    "macro_recall": 0.9333,
+    "macro_f1": 0.9407,
+    "high_risk_recall": 1.0,
+    "high_risk_f1": 1.0
+  },
+  "spoilage_track_b_operational": {
+    "model": "RandomForestClassifier",
+    "accuracy": 0.9667,
+    "macro_precision": 0.9653,
+    "macro_recall": 0.9654,
+    "macro_f1": 0.9653,
+    "high_risk_recall": 0.9593,
+    "high_risk_f1": 0.9679
+  }
+}

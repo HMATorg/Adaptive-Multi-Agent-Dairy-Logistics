@@ -1,0 +1,138 @@
+{
+  "selected_model": "XGBRegressor",
+  "granularity": "weekly_W-MON_daily_equivalent",
+  "dataset_source": "weekly_resampled_benchmark_from_kaggle:suraj520/dairy-goods-sales-dataset (W-MON aggregated, seasonal cold-chain demand)",
+  "supported_products": [
+    "Milk",
+    "Yogurt",
+    "Butter",
+    "Ice Cream",
+    "Cheese"
+  ],
+  "categorical_features": [
+    "product_category"
+  ],
+  "numeric_features": [
+    "year",
+    "month",
+    "day",
+    "dayofweek",
+    "dayofyear",
+    "is_weekend",
+    "month_sin",
+    "month_cos",
+    "dow_sin",
+    "dow_cos",
+    "avg_price",
+    "lag_1",
+    "lag_7",
+    "lag_14",
+    "rolling_mean_7",
+    "rolling_std_7",
+    "rolling_mean_14"
+  ],
+  "date_range": {
+    "train_start": "2020-03-02",
+    "test_end": "2025-12-29"
+  },
+  "validation_comparison": [
+    {
+      "model": "Baseline_Rolling4W",
+      "mae": 7.076,
+      "rmse": 8.99,
+      "mape_nonzero_pct": 4.74,
+      "r2": 0.9629
+    },
+    {
+      "model": "RandomForestRegressor",
+      "mae": 4.972,
+      "rmse": 6.419,
+      "mape_nonzero_pct": 3.28,
+      "r2": 0.9811
+    },
+    {
+      "model": "XGBRegressor",
+      "mae": 4.894,
+      "rmse": 6.166,
+      "mape_nonzero_pct": 3.19,
+      "r2": 0.9825
+    }
+  ],
+  "test_comparison": [
+    {
+      "model": "Baseline_Rolling4W",
+      "mae": 7.4,
+      "rmse": 9.269,
+      "mape_nonzero_pct": 4.73,
+      "r2": 0.9607
+    },
+    {
+      "model": "RandomForestRegressor",
+      "mae": 4.842,
+      "rmse": 6.138,
+      "mape_nonzero_pct": 3.1,
+      "r2": 0.9828
+    },
+    {
+      "model": "XGBRegressor",
+      "mae": 4.779,
+      "rmse": 6.237,
+      "mape_nonzero_pct": 2.99,
+      "r2": 0.9822
+    }
+  ],
+  "deployed_model_test_metrics": {
+    "model": "XGBRegressor_TrainValRefit",
+    "mae": 4.023,
+    "rmse": 5.118,
+    "mape_nonzero_pct": 2.6,
+    "r2": 0.988
+  },
+  "cold_start_product_baselines": {
+    "Milk": {
+      "avg_price": 74.84,
+      "lag_1": 260.31,
+      "lag_7": 259.07,
+      "lag_14": 259.18,
+      "rolling_mean_7": 259.8,
+      "rolling_std_7": 0.79,
+      "rolling_mean_14": 249.32
+    },
+    "Yogurt": {
+      "avg_price": 26.51,
+      "lag_1": 121.25,
+      "lag_7": 109.56,
+      "lag_14": 112.18,
+      "rolling_mean_7": 113.06,
+      "rolling_std_7": 5.61,
+      "rolling_mean_14": 110.45
+    },
+    "Butter": {
+      "avg_price": 62.19,
+      "lag_1": 181.0,
+      "lag_7": 170.15,
+      "lag_14": 180.73,
+      "rolling_mean_7": 177.0,
+      "rolling_std_7": 5.09,
+      "rolling_mean_14": 179.78
+    },
+    "Ice Cream": {
+      "avg_price": 48.16,
+      "lag_1": 117.2,
+      "lag_7": 114.53,
+      "lag_14": 103.97,
+      "rolling_mean_7": 112.17,
+      "rolling_std_7": 5.74,
+      "rolling_mean_14": 109.59
+    },
+    "Cheese": {
+      "avg_price": 48.94,
+      "lag_1": 159.09,
+      "lag_7": 158.91,
+      "lag_14": 155.6,
+      "rolling_mean_7": 157.92,
+      "rolling_std_7": 1.61,
+      "rolling_mean_14": 154.54
+    }
+  }
+}

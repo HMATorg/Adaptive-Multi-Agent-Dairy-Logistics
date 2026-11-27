@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DairyFlow AI — Autonomous Cold-Chain Logistics Platform</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DF</div>
+      <div>
+        <h1>DairyFlow AI</h1>
+        <small>Autonomous Multi-Agent Cold-Chain Logistics &amp; B2B Distribution Platform</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="badge badge-authentic">Live Platform v2.0</span>
+      <a class="btn btn-outline-light btn-sm" href="/health" target="_blank">System Status</a>
+      <a class="btn btn-outline-light btn-sm" href="/docs" target="_blank">Developer API</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Executive Impact Hero Banner -->
+    <section class="impact-hero">
+      <div class="flex-between">
+        <div>
+          <h2 style="font-size:1.55rem;font-weight:800;letter-spacing:-0.02em;">Zero-Waste Dairy Cold-Chain Intelligence</h2>
+          <p style="font-size:0.9rem;color:#cbd5e1;max-width:740px;margin-top:0.25rem;">
+            Real-time operational impact driven by four specialized AI agents coordinated by LangGraph — preventing cold-chain spoilage, enforcing FEFO compliance, and optimizing last-mile delivery routes.
+          </p>
+        </div>
+        <span class="badge badge-role">Live Operational Telemetry</span>
+      </div>
+      <div class="impact-hero-grid" id="hero-impact-grid">
+        <div class="impact-stat"><div class="val" id="imp-cartons">-</div><div class="lbl">Cartons Protected from Spoilage</div></div>
+        <div class="impact-stat"><div class="val" id="imp-waste">-</div><div class="lbl">Avoidable Waste Reduction</div></div>
+        <div class="impact-stat"><div class="val" id="imp-cost">-</div><div class="lbl">Cold-Chain Value Preserved</div></div>
+        <div class="impact-stat"><div class="val" id="imp-fefo">-</div><div class="lbl">FEFO Compliance Rate</div></div>
+        <div class="impact-stat"><div class="val" id="imp-adapt">-</div><div class="lbl">Autonomous Re-Allocations / Avg Route</div></div>
+      </div>
+    </section>
+
+    <div class="auth-hero">
+      <!-- Left: Platform Capabilities & 4-Agent Engine -->
+      <section>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Autonomous Multi-Agent Decision Engine</h2>
+              <p class="card-subtitle">End-to-end orchestration for Milk, Yogurt, Butter, Ice Cream &amp; Cheese</p>
+            </div>
+            <span class="badge badge-info">LangGraph Workflow Coordinator</span>
+          </div>
+          <p class="text-muted">
+            Supermarkets order directly from their preferred <strong>Dairy Supplier</strong> while internal cold-storage networks remain seamlessly abstracted.
+            Whenever inventory, cold-room temperature, order volume, or destination changes, <strong>LangGraph</strong> autonomously re-orchestrates the affected agents and pushes live updates across every connected workspace.
+          </p>
+
+          <div class="agent-pill-grid">
+            <div class="agent-pill">
+              <h4>1. Demand Forecasting Agent</h4>
+              <p>Weekly-aggregated XGBoost &amp; RandomForest forecasting (R² = 0.988, MAPE = 2.60%) across all 5 dairy categories.</p>
+            </div>
+            <div class="agent-pill">
+              <h4>2. Spoilage Risk Agent</h4>
+              <p>Dual-track cold-chain thermal risk classifier + physicochemical milk quality verification (100% High-Risk Recall).</p>
+            </div>
+            <div class="agent-pill">
+              <h4>3. Order Allocation Agent (FEFO)</h4>
+              <p>First Expiry, First Out allocation automatically excluding high-risk inventory, with multi-hub split-fulfillment fallback.</p>
+            </div>
+            <div class="agent-pill">
+              <h4>4. Route Optimization Agent</h4>
+              <p>OpenStreetMap road geometry with Dijkstra &amp; A* (Haversine heuristic) shortest-path benchmarking and live ETA calculation.</p>
+            </div>
+          </div>
+
+          <div class="flex-between mt-3" style="padding-top:1rem;border-top:1px solid var(--border);font-size:0.8rem;color:var(--muted);">
+            <span>Real-Time WebSocket Sync</span>
+            <span>Bulk CSV Inventory Onboarding</span>
+            <span>Printable B2B Dispatch Manifests</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Sign In / Create Account + Instant Workspace Preview -->
+      <section>
+        <div class="card">
+          <div class="tabs" style="margin-top: 0;">
+            <button class="tab-btn active" id="tab-login-btn" onclick="switchAuthTab('login')">Sign In</button>
+            <button class="tab-btn" id="tab-register-btn" onclick="switchAuthTab('register')">Onboard Organization</button>
+          </div>
+
+          <!-- Login Panel -->
+          <div id="panel-login" class="tab-panel active">
+            <form id="login-form">
+              <div class="form-group">
+                <label for="login-email">Work Email</label>
+                <input id="login-email" type="email" class="form-control" required placeholder="manager@abcdairy.com" />
+              </div>
+              <div class="form-group">
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" class="form-control" required placeholder="••••••••" />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">Access Operations Workspace</button>
+            </form>
+
+            <div class="mt-3" style="border-top:1px solid var(--border);padding-top:1rem;">
+              <div class="flex-between mb-1">
+                <strong style="font-size: 0.84rem;">Executive Workspace Quick-Launch</strong>
+                <span class="badge badge-neutral">Pre-Configured Roles</span>
+              </div>
+              <div class="workspace-btn-group">
+                <button class="btn btn-outline" type="button" onclick="quickLaunch('manager@abcdairy.com', 'Dairy123!')">
+                  Dairy Distributor Operations — ABC Dairy Company
+                </button>
+                <button class="btn btn-outline" type="button" onclick="quickLaunch('buyer@freshmart.com', 'Retail123!')">
+                  Retail Procurement Portal — FreshMart Supermarket
+                </button>
+                <button class="btn btn-outline" type="button" onclick="quickLaunch('admin@coldchain.local', 'Admin123!')">
+                  Platform Admin, Audit Logs &amp; ML Analytics
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Organization Onboarding Panel -->
+          <div id="panel-register" class="tab-panel">
+            <form id="register-form">
+              <div class="form-group">
+                <label for="reg-role">Organization Type</label>
+                <select id="reg-role" class="form-control" onchange="toggleRoleFields()">
+                  <option value="company">Dairy Producer / Cold-Chain Distributor</option>
+                  <option value="retailer">Supermarket / Retail Chain</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="reg-name">Contact Full Name</label>
+                <input id="reg-name" type="text" class="form-control" required placeholder="Ali Raza" />
+              </div>
+              <div class="form-group" id="reg-company-wrap">
+                <label for="reg-company-name">Dairy Company Name</label>
+                <input id="reg-company-name" type="text" class="form-control" placeholder="Crescent Dairy Industries" />
+              </div>
+              <div class="form-group" id="reg-retailer-wrap" style="display:none;">
+                <label for="reg-retailer-name">Supermarket / Chain Name</label>
+                <input id="reg-retailer-name" type="text" class="form-control" placeholder="CityFresh Hypermarket" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="reg-lat">Facility Latitude (Optional)</label>
+                  <input id="reg-lat" type="number" step="0.0001" class="form-control" placeholder="28.4250" />
+                </div>
+                <div class="form-group">
+                  <label for="reg-lon">Facility Longitude (Optional)</label>
+                  <input id="reg-lon" type="number" step="0.0001" class="form-control" placeholder="70.3100" />
+                </div>
+              </div>
+              <div class="form-group">
+                <button type="button" class="btn btn-outline btn-sm" onclick="detectRegGPS()">Auto-Detect Facility GPS</button>
+              </div>
+              <div class="form-group">
+                <label for="reg-email">Corporate Email</label>
+                <input id="reg-email" type="email" class="form-control" required placeholder="ops@organization.com" />
+              </div>
+              <div class="form-group">
+                <label for="reg-password">Password (min 6 characters)</label>
+                <input id="reg-password" type="password" class="form-control" required minlength="6" />
+              </div>
+              <button type="submit" class="btn btn-emerald" style="width: 100%;">Create Organization Workspace</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script>
+    async function loadHeroImpact() {
+      try {
+        const d = await API.request("/api/impact/summary");
+        document.getElementById("imp-cartons").textContent = Number(d.cartons_protected_from_spoilage).toLocaleString();
+        document.getElementById("imp-waste").textContent = `${d.estimated_waste_reduction_pct}%`;
+        document.getElementById("imp-cost").textContent = `PKR ${Number(d.estimated_cost_saved_pkr).toLocaleString()} ($${d.estimated_cost_saved_usd})`;
+        document.getElementById("imp-fefo").textContent = `${d.fefo_compliance_rate_pct}%`;
+        document.getElementById("imp-adapt").textContent = `${d.total_adaptive_reallocations} / ${d.average_delivery_distance_km} km`;
+      } catch {
+        // fallback silently
+      }
+    }
+    loadHeroImpact();
+
+    function switchAuthTab(tab) {
+      document.getElementById("tab-login-btn").classList.toggle("active", tab === "login");
+      document.getElementById("tab-register-btn").classList.toggle("active", tab === "register");
+      document.getElementById("panel-login").classList.toggle("active", tab === "login");
+      document.getElementById("panel-register").classList.toggle("active", tab === "register");
+    }
+
+    function toggleRoleFields() {
+      const role = document.getElementById("reg-role").value;
+      document.getElementById("reg-company-wrap").style.display = role === "company" ? "block" : "none";
+      document.getElementById("reg-retailer-wrap").style.display = role === "retailer" ? "block" : "none";
+    }
+
+    function detectRegGPS() {
+      if (!navigator.geolocation) {
+        showToast("Browser geolocation is unavailable.", "warn");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("reg-lat").value = pos.coords.latitude.toFixed(5);
+          document.getElementById("reg-lon").value = pos.coords.longitude.toFixed(5);
+          showToast("Facility GPS coordinates captured.", "success");
+        },
+        () => showToast("Location permission denied; enter coordinates manually or use defaults.", "warn")
+      );
+    }
+
+    function redirectByRole(role) {
+      if (role === "company") window.location.href = "/company.html";
+      else if (role === "retailer") window.location.href = "/retailer.html";
+      else window.location.href = "/admin.html";
+    }
+
+    async function doLogin(email, password) {
+      try {
+        const res = await API.request("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email, password }),
+        });
+        API.setSession(res.access_token, res.user);
+        redirectByRole(res.user.role);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function quickLaunch(email, password) {
+      document.getElementById("login-email").value = email;
+      document.getElementById("login-password").value = password;
+      doLogin(email, password);
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      doLogin(
+        document.getElementById("login-email").value.trim(),
+        document.getElementById("login-password").value
+      );
+    });
+
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const role = document.getElementById("reg-role").value;
+      const latVal = document.getElementById("reg-lat").value;
+      const lonVal = document.getElementById("reg-lon").value;
+      try {
+        const res = await API.request("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("reg-email").value.trim(),
+            full_name: document.getElementById("reg-name").value.trim(),
+            password: document.getElementById("reg-password").value,
+            role,
+            company_name: document.getElementById("reg-company-name").value.trim() || null,
+            retailer_name: document.getElementById("reg-retailer-name").value.trim() || null,
+            lat: latVal ? parseFloat(latVal) : null,
+            lon: lonVal ? parseFloat(lonVal) : null,
+          }),
+        });
+        API.setSession(res.access_token, res.user);
+        redirectByRole(res.user.role);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dairy}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dairy_coldchain_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-dairy_logistics}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dairy} -d ${POSTGRES_DB:-dairy_logistics}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ENV: production
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-dairy-coldchain}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-dairy}:${POSTGRES_PASSWORD:-dairy_coldchain_2026}@postgres:5432/${POSTGRES_DB:-dairy_logistics}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000}
+    ports:
+      - "8000:8000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    profiles: ["https"]
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pg_data:
+  caddy_data:
+  caddy_config:

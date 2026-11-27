@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DairyFlow AI — Distributor Operations Center</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">DF</div>
+      <div>
+        <h1 id="company-header-name">DairyFlow AI — Distributor Operations</h1>
+        <small>4 Autonomous Agents &bull; Orchestrated by LangGraph Workflow Coordinator</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="ws-status-pill" class="ws-pill offline"><span class="ws-dot"></span> Connecting...</span>
+      <span class="badge badge-role" id="user-badge">Operations Manager</span>
+      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Live Feed</button>
+      <button class="btn btn-outline-light btn-sm" onclick="AccountModal.open()">Account</button>
+      <button class="btn btn-outline-light btn-sm" onclick="API.logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Adaptive Live Update Banner -->
+    <div id="adaptive-banner" class="alert-banner adaptive" style="display:none;"></div>
+
+    <!-- KPI Row -->
+    <section class="grid-4" id="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Warehouses</div>
+        <div class="kpi-value" id="kpi-warehouses">-</div>
+        <div class="kpi-meta">Active Cold-Chain Hubs</div>
+      </div>
+      <div class="kpi-card emerald">
+        <div class="kpi-label">Active Batches</div>
+        <div class="kpi-value" id="kpi-batches">-</div>
+        <div class="kpi-meta" id="kpi-cartons">- cartons available</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">High-Risk Batches Alert</div>
+        <div class="kpi-value" id="kpi-high-risk">-</div>
+        <div class="kpi-meta"><span class="badge badge-telemetry">Thermal Guard</span> Auto-excluded by FEFO</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-label">Cartons Protected / ROI</div>
+        <div class="kpi-value" id="kpi-protected">-</div>
+        <div class="kpi-meta" id="kpi-roi-meta">FEFO Compliance: -</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="orders" onclick="switchTab('orders')">1. Orders &amp; Multi-Agent Command Center</button>
+      <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">2. Warehouses, CSV Import &amp; Batches</button>
+      <button class="tab-btn" data-tab="analytics" onclick="switchTab('analytics')">3. Demand Forecast &amp; Spoilage Lab</button>
+      <button class="tab-btn" data-tab="experiment" onclick="switchTab('experiment')">4. Resilience &amp; Excursion Stress Test</button>
+    </nav>
+
+    <!-- TAB 1: ORDERS & MULTI-AGENT COMMAND CENTER -->
+    <section id="tab-orders" class="tab-panel active">
+      <div class="split-layout">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Incoming Supermarket Orders</h3>
+            <div class="flex-gap">
+              <select id="company-order-filter" class="form-control" style="width:auto;padding:0.32rem 0.5rem;font-size:0.78rem;" onchange="renderOrdersList()">
+                <option value="ALL">All Statuses</option>
+                <option value="Allocated">Allocated</option>
+                <option value="Dispatched">Dispatched</option>
+                <option value="Delivered">Delivered</option>
+                <option value="Needs Review">Needs Review</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+              <button class="btn btn-outline btn-sm" onclick="loadCompanyData()">Refresh</button>
+            </div>
+          </div>
+          <div id="orders-list">Loading orders...</div>
+        </div>
+
+        <div class="card" id="order-detail-panel">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title" id="detail-order-title">Select an order to inspect LangGraph 4-Agent Trace</h3>
+              <p class="card-subtitle" id="detail-order-sub">Coordinator: LangGraph StateGraph (orchestrating 4 specialized agents)</p>
+            </div>
+            <div class="flex-gap">
+              <select id="algo-select" class="form-control" style="width:auto;" onchange="rerunSelectedOrder()">
+                <option value="dijkstra">Routing: Dijkstra</option>
+                <option value="astar">Routing: A* (Haversine)</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="rerunSelectedOrder()">Re-Run LangGraph</button>
+              <button class="btn btn-outline btn-sm" onclick="printSelectedOrderManifest()">Print Manifest</button>
+            </div>
+          </div>
+
+          <div id="order-detail-body">
+            <p class="text-muted">Click any incoming order on the left to inspect its Demand Forecast, Spoilage Risk Evaluation, FEFO Allocation Rationale, and Interactive Leaflet Delivery Route.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WAREHOUSES, CSV IMPORT & INVENTORY BATCHES -->
+    <section id="tab-inventory" class="tab-panel">
+      <div class="grid-2 mb-2">
+        <!-- Warehouses + Click-on-Map Picker -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Registered Warehouses</h3>
+            <span class="badge badge-info">Click Map to Pick GPS</span>
+          </div>
+          <div class="table-wrap mb-2">
+            <table>
+              <thead>
+                <tr><th>Code</th><th>Name</th><th>Node</th><th>Batches</th><th>Cartons</th><th>Action</th></tr>
+              </thead>
+              <tbody id="warehouses-tbody"></tbody>
+            </table>
+          </div>
+          <form id="add-warehouse-form" class="mt-2">
+            <div class="flex-between">
+              <strong style="font-size:0.85rem;">Add New Warehouse (Click Map Below)</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="useMyLocationForWarehouse()">Use My GPS</button>
+            </div>
+            <div id="wh-picker-map" class="picker-map"></div>
+            <div class="form-row mt-1">
+              <input id="wh-code" class="form-control" placeholder="Code (e.g. WH-D)" required />
+              <input id="wh-name" class="form-control" placeholder="Warehouse Name" required />
+            </div>
+            <div class="form-row mt-1">
+              <input id="wh-lat" type="number" step="0.00001" class="form-control" value="28.4350" required />
+              <input id="wh-lon" type="number" step="0.00001" class="form-control" value="70.3220" required />
+              <button type="submit" class="btn btn-primary btn-sm">Add Warehouse</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Add Batch + Bulk CSV Import + Add Product -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Register Dairy Batch / Bulk CSV Upload</h3>
+            <span class="badge badge-telemetry">Cold-Room Telemetry</span>
+          </div>
+          <form id="add-batch-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Batch Code</label>
+                <input id="batch-code" class="form-control" placeholder="MILK-D01" required />
+              </div>
+              <div class="form-group">
+                <label>Warehouse</label>
+                <select id="batch-warehouse" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Dairy Product (5 Categories)</label>
+                <select id="batch-product" class="form-control" required></select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Quantity (Cartons)</label>
+                <input id="batch-qty" type="number" min="1" value="120" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Cold-Room Temp (°C)</label>
+                <input id="batch-temp" type="number" step="0.1" value="3.2" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Mfg Date</label>
+                <input id="batch-mfg" type="date" class="form-control" required />
+              </div>
+              <div class="form-group">
+                <label>Expiry Date</label>
+                <input id="batch-exp" type="date" class="form-control" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-emerald btn-sm">Add Batch &amp; Evaluate Spoilage Risk</button>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;" />
+          <div>
+            <div class="flex-between mb-1">
+              <strong style="font-size:0.85rem;">Bulk CSV Batch Import</strong>
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadCsvTemplate()">Download Sample CSV</button>
+            </div>
+            <form id="csv-import-form" class="flex-gap">
+              <input id="csv-file-input" type="file" accept=".csv" class="form-control" style="flex:1;" required />
+              <button type="submit" class="btn btn-primary btn-sm">Upload CSV</button>
+            </form>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:1rem 0;" />
+          <form id="add-product-form">
+            <strong style="font-size:0.85rem;">Add Product to Catalog</strong>
+            <div class="form-row mt-1">
+              <select id="prod-category" class="form-control">
+                <option>Milk</option><option>Yogurt</option><option>Butter</option><option>Ice Cream</option><option>Cheese</option>
+              </select>
+              <input id="prod-name" class="form-control" placeholder="Product Name" required />
+              <input id="prod-price" type="number" step="0.5" min="1" value="65" class="form-control" required />
+              <button type="submit" class="btn btn-outline btn-sm">Add Product</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Batches Table -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Product Batches &amp; Cold-Chain Spoilage Status</h3>
+            <p class="card-subtitle">Updating cold-room temperature or inventory immediately triggers autonomous LangGraph re-allocation across all connected portals.</p>
+          </div>
+          <div class="flex-gap">
+            <span class="badge badge-telemetry">Live Thermal Monitoring</span>
+            <button class="btn btn-outline btn-sm" onclick="scanAllBatches()">Run Risk Scan (Agent 2)</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Batch</th>
+                <th>Warehouse</th>
+                <th>Product</th>
+                <th>Stock</th>
+                <th>Expiry (Days Left)</th>
+                <th>Cold-Room Temp (°C)</th>
+                <th>Spoilage Risk</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="batches-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <!-- Product Catalog & Company Profile Row -->
+      <div class="grid-2 mt-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Dairy Product Catalog (5 Categories)</h3>
+            <span class="badge badge-info">Active SKUs</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Category</th><th>Product Name</th><th>Unit Price</th><th>Shelf Days</th><th>Action</th></tr>
+              </thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Company Profile Settings</h3>
+            <span class="badge badge-neutral">Organization Details</span>
+          </div>
+          <form id="company-profile-form">
+            <div class="form-group">
+              <label>Company Name</label>
+              <input id="prof-name" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>City / Region</label>
+              <input id="prof-city" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Description</label>
+              <textarea id="prof-desc" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Save Company Profile</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DEMAND FORECAST & SPOILAGE LAB -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Agent 1: 7-Day &amp; Weekly Demand Forecast</h3>
+              <p class="card-subtitle">Upgraded Weekly-Aggregated ML Pipeline (Positive R², Low MAPE)</p>
+            </div>
+            <div class="flex-gap">
+              <select id="forecast-category" class="form-control" style="width:auto;" onchange="loadDemandForecast()">
+                <option value="Milk">Milk</option>
+                <option value="Yogurt">Yogurt</option>
+                <option value="Butter">Butter</option>
+                <option value="Ice Cream">Ice Cream</option>
+                <option value="Cheese">Cheese</option>
+              </select>
+              <button class="btn btn-primary btn-sm" onclick="loadDemandForecast()">Forecast</button>
+            </div>
+          </div>
+          <canvas id="demand-chart" height="190"></canvas>
+          <div id="forecast-stats" class="mt-2 text-muted"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Agent 2 (Track A): Authentic Milk Quality Lab Tester</h3>
+              <p class="card-subtitle">Kaggle physicochemical benchmark (RandomForestClassifier, 100% High-Risk Recall)</p>
+            </div>
+            <span class="badge badge-authentic">Authentic Kaggle Benchmark</span>
+          </div>
+          <form id="lab-form">
+            <div class="form-row">
+              <div class="form-group"><label>pH (3.0–9.5)</label><input id="lab-ph" type="number" step="0.1" value="6.6" class="form-control" /></div>
+              <div class="form-group"><label>Temperature (°C)</label><input id="lab-temp" type="number" step="1" value="36" class="form-control" /></div>
+              <div class="form-group"><label>Color (240–255)</label><input id="lab-color" type="number" min="240" max="255" value="255" class="form-control" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Taste (0=Bad, 1=Good)</label><select id="lab-taste" class="form-control"><option value="1">1 (Good)</option><option value="0">0 (Bad)</option></select></div>
+              <div class="form-group"><label>Odor (0=Normal, 1=Off)</label><select id="lab-odor" class="form-control"><option value="0">0 (Normal)</option><option value="1">1 (Off-odor)</option></select></div>
+              <div class="form-group"><label>Fat (0=Low, 1=High)</label><select id="lab-fat" class="form-control"><option value="1">1 (High)</option><option value="0">0 (Low)</option></select></div>
+              <div class="form-group"><label>Turbidity (0=Clear, 1=High)</label><select id="lab-turbidity" class="form-control"><option value="0">0 (Clear)</option><option value="1">1 (High)</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Run Track A Lab Prediction</button>
+          </form>
+          <div id="lab-result" class="mt-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RESILIENCE & EXCURSION STRESS TEST -->
+    <section id="tab-experiment" class="tab-panel">
+      <div class="card mb-2">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Cold-Chain Resilience &amp; Chiller Excursion Stress Test</h3>
+            <p class="card-subtitle">Non-destructive side-by-side verification of baseline FEFO dispatch vs autonomous failover during a hub chiller excursion</p>
+          </div>
+          <div class="flex-gap">
+            <button class="btn btn-primary" onclick="runIntegratedExperiment()">Run Failover Stress Test</button>
+            <button class="btn btn-outline" onclick="resetDemoDatabase()">Reset Workspace Baseline</button>
+          </div>
+        </div>
+        <div id="experiment-output">
+          <p class="text-muted">Click <strong>Run Failover Stress Test</strong> to execute both scenarios through the live LangGraph 4-Agent Coordinator and compare warehouse allocation &amp; route re-optimization.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Activity Feed Drawer -->
+  <aside id="activity-drawer" class="activity-drawer">
+    <div class="activity-drawer-header">
+      <strong>Live Multi-Agent Activity Feed</strong>
+      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Close</button>
+    </div>
+    <div id="activity-feed-body" class="activity-drawer-body"></div>
+  </aside>
+
+  <!-- Update Cold-Room Telemetry / Stock Modal -->
+  <div id="sim-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="sim-modal-title">Update Cold-Room Telemetry &amp; Stock</h3>
+          <span class="badge badge-telemetry">Triggers Autonomous LangGraph Re-Allocation</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeSimModal()">Close</button>
+      </div>
+      <form id="sim-form">
+        <input type="hidden" id="sim-batch-id" />
+        <div class="form-group">
+          <label>Cold-Room Storage Temperature: <strong id="sim-temp-display">3.2°C</strong></label>
+          <input id="sim-temp-slider" type="range" min="-25" max="25" step="0.5" value="3.2" style="width:100%;" oninput="document.getElementById('sim-temp-display').textContent = this.value + '°C'" />
+          <div class="flex-between text-muted" style="font-size:0.75rem;">
+            <span>-25°C (Deep Freeze)</span><span>2–4°C (Optimal Chilled)</span><span>15°C+ (Excursion Alert)</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Available Stock (Cartons)</label>
+          <input id="sim-qty" type="number" min="0" class="form-control" required />
+        </div>
+        <div class="flex-gap mt-2">
+          <button type="submit" class="btn btn-amber">Apply &amp; Re-Optimize Orders</button>
+          <button type="button" class="btn btn-outline" onclick="closeSimModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/company.js"></script>
+</body>
+</html>

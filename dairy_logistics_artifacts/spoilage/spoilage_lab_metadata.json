@@ -1,0 +1,48 @@
+{
+  "selected_model": "RandomForestClassifier",
+  "dataset_source": "kaggle:cpluzshrijayan/milkquality",
+  "is_simulated_prototype": false,
+  "features": [
+    "pH",
+    "Temperature",
+    "Taste",
+    "Odor",
+    "Fat",
+    "Turbidity",
+    "Color"
+  ],
+  "label_mapping": {
+    "0": "Low Risk",
+    "1": "Medium Risk",
+    "2": "High Risk"
+  },
+  "evaluation_comparison": [
+    {
+      "model": "DecisionTreeClassifier",
+      "accuracy": 0.7647,
+      "macro_precision": 0.7833,
+      "macro_recall": 0.7524,
+      "macro_f1": 0.763,
+      "high_risk_recall": 0.8,
+      "high_risk_f1": 0.8889
+    },
+    {
+      "model": "RandomForestClassifier",
+      "accuracy": 0.9412,
+      "macro_precision": 0.9583,
+      "macro_recall": 0.9333,
+      "macro_f1": 0.9407,
+      "high_risk_recall": 1.0,
+      "high_risk_f1": 1.0
+    },
+    {
+      "model": "XGBClassifier",
+      "accuracy": 0.8824,
+      "macro_precision": 0.9259,
+      "macro_recall": 0.8667,
+      "macro_f1": 0.875,
+      "high_risk_recall": 1.0,
+      "high_risk_f1": 1.0
+    }
+  ]
+}
