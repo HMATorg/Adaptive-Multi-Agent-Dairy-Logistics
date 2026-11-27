@@ -160,7 +160,7 @@ async function selectCompany(companyId) {
           <tr>
             <td><strong>${escapeHtml(p.category)}</strong></td>
             <td>${escapeHtml(p.name)}</td>
-            <td>$${Number(p.unit_price).toFixed(2)}</td>
+            <td>PKR ${Number(p.unit_price).toLocaleString()}</td>
             <td><span class="badge ${availClass}">${escapeHtml(p.availability_status)}</span> (${p.available_cartons})</td>
             <td><button class="btn btn-outline btn-sm" onclick="pickCategory('${escapeHtml(p.category)}')">Order</button></td>
           </tr>`;
@@ -183,7 +183,7 @@ function updateOrderTotalPreview() {
   const prod = catalogProductsCache.find((p) => p.category === cat);
   const price = prod ? Number(prod.unit_price) : 60.0;
   const el = document.getElementById("order-total-preview");
-  if (el) el.textContent = `$${(price * qty).toFixed(2)} ($${price.toFixed(2)}/carton)`;
+  if (el) el.textContent = `PKR ${(price * qty).toLocaleString()} (PKR ${price.toLocaleString()}/carton)`;
 }
 
 async function loadRetailerOrders() {
@@ -218,7 +218,7 @@ function renderRetailerOrders() {
           <td><strong>${escapeHtml(o.order_code)}</strong></td>
           <td>${escapeHtml(o.company_name)}</td>
           <td>${escapeHtml(o.product_category)} &bull; <strong>${o.quantity_cartons}</strong></td>
-          <td><strong>$${Number(o.total_amount || 0).toFixed(2)}</strong></td>
+          <td><strong>PKR ${Number(o.total_amount || 0).toLocaleString()}</strong></td>
           <td><code>${escapeHtml(o.delivery_node)}</code></td>
           <td>${statusBadgeHtml(o.order_status)}</td>
           <td>${statusBadgeHtml(o.payment_status)}</td>

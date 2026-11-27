@@ -186,7 +186,7 @@ function renderProductsTable() {
       <tr>
         <td><span class="badge badge-info">${escapeHtml(p.category)}</span></td>
         <td><strong>${escapeHtml(p.name)}</strong></td>
-        <td>$${Number(p.unit_price).toFixed(2)}</td>
+        <td>PKR ${Number(p.unit_price).toLocaleString()}</td>
         <td>${p.typical_shelf_days}d</td>
         <td><button class="btn btn-outline btn-sm" onclick="deleteProduct(${p.id}, '${escapeHtml(p.name)}')">Delete</button></td>
       </tr>`
@@ -277,7 +277,7 @@ function renderOrdersList() {
           ${statusBadgeHtml(o.order_status)}
         </div>
         <div class="text-muted mt-1" style="font-size:0.8rem;">
-          Retailer: ${escapeHtml(o.retailer_name)} &bull; Total: <strong>$${Number(o.total_amount || 0).toFixed(2)}</strong>
+          Retailer: ${escapeHtml(o.retailer_name)} &bull; Total: <strong>PKR ${Number(o.total_amount || 0).toLocaleString()}</strong>
         </div>
         <div class="flex-between mt-1" style="font-size:0.8rem;">
           <span>WH: <strong>${escapeHtml(o.allocated_warehouse_code || "Review")}</strong> (${escapeHtml(o.allocated_batch_code || "-")}) ${o.stock_deducted ? '<span class="badge badge-success">Deducted</span>' : ""}</span>

@@ -185,7 +185,7 @@
         const d = await API.request("/api/impact/summary");
         document.getElementById("imp-cartons").textContent = Number(d.cartons_protected_from_spoilage).toLocaleString();
         document.getElementById("imp-waste").textContent = `${d.estimated_waste_reduction_pct}%`;
-        document.getElementById("imp-cost").textContent = `PKR ${Number(d.estimated_cost_saved_pkr).toLocaleString()} ($${d.estimated_cost_saved_usd})`;
+        document.getElementById("imp-cost").textContent = `PKR ${Number(d.estimated_cost_saved_pkr).toLocaleString()}`;
         document.getElementById("imp-fefo").textContent = `${d.fefo_compliance_rate_pct}%`;
         document.getElementById("imp-adapt").textContent = `${d.total_adaptive_reallocations} / ${d.average_delivery_distance_km} km`;
       } catch {

@@ -74,7 +74,7 @@ function renderImpact(imp) {
   document.getElementById("adm-protected").textContent = `${imp.cartons_protected_from_spoilage} cartons`;
   document.getElementById("adm-waste").textContent = `Est. Waste Reduction: ${imp.estimated_waste_reduction_pct}%`;
   document.getElementById("adm-cost").textContent = `PKR ${Number(imp.estimated_cost_saved_pkr).toLocaleString()}`;
-  document.getElementById("adm-cost-usd").textContent = `~$${imp.estimated_cost_saved_usd} USD equivalent`;
+  document.getElementById("adm-cost-usd").textContent = `Cold-chain value preserved (PKR)`;
   document.getElementById("adm-adapt").textContent = imp.total_adaptive_reallocations;
   document.getElementById("adm-fefo").textContent = `FEFO Compliance: ${imp.fefo_compliance_rate_pct}%`;
   document.getElementById("adm-dist").textContent = `${imp.average_delivery_distance_km} km`;
