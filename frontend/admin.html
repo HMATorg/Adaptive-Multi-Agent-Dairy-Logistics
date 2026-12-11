@@ -3,162 +3,221 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DairyFlow AI — Platform Operations &amp; ML Analytics</title>
+  <title>DairyFlow — Platform Administration</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">DF</div>
-      <div>
-        <h1>DairyFlow AI — Platform Administration &amp; ML Intelligence</h1>
-        <small>Tenant Access Control &bull; Cold-Chain ROI &bull; Model Benchmarks &amp; Audit Logs</small>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">DF</div>
+        <div>
+          <strong>DairyFlow</strong>
+          <small>Platform Admin</small>
+        </div>
       </div>
+
+      <nav class="sidebar-nav" role="tablist">
+        <button class="nav-item active" id="adm-nav-overview" role="tab" aria-selected="true" onclick="switchAdminView('overview')">Overview</button>
+        <button class="nav-item" id="adm-nav-accounts" role="tab" aria-selected="false" onclick="switchAdminView('accounts')">Accounts</button>
+        <button class="nav-item" id="adm-nav-models" role="tab" aria-selected="false" onclick="switchAdminView('models')">Model Health</button>
+        <button class="nav-item" id="adm-nav-audit" role="tab" aria-selected="false" onclick="switchAdminView('audit')">Audit Log</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="nav-item" href="/company.html">Distributor View</a>
+        <button class="nav-item" onclick="LiveFeed.toggle()">System Events</button>
+        <button class="nav-item" onclick="AccountModal.open()">Account Settings</button>
+        <button class="nav-item" onclick="API.logout()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>Platform Administration</h1>
+          <small>System health, organization access &amp; operational analytics</small>
+        </div>
+        <div class="topbar-right">
+          <span id="ws-status-pill" class="ws-pill offline"><span class="ws-dot"></span> Connecting</span>
+          <span class="badge badge-role">Platform Admin</span>
+        </div>
+      </header>
+
+      <main class="workspace-body">
+        <div id="admin-health-banner" class="alert-banner mb-2">Checking system health and service status...</div>
+
+        <!-- VIEW 1: OVERVIEW -->
+        <section id="admin-view-overview" class="tab-panel active" role="tabpanel">
+          <div class="grid-4 mb-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Cartons Protected</div>
+              <div class="kpi-value" id="adm-protected">—</div>
+              <div class="kpi-meta" id="adm-waste">Waste reduction: —</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Value Preserved</div>
+              <div class="kpi-value" id="adm-cost">—</div>
+              <div class="kpi-meta" id="adm-cost-usd">Cold-chain savings</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Re-Allocations</div>
+              <div class="kpi-value" id="adm-adapt">—</div>
+              <div class="kpi-meta" id="adm-fefo">FEFO compliance: —</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Avg Delivery Distance</div>
+              <div class="kpi-value" id="adm-dist">—</div>
+              <div class="kpi-meta" id="adm-eff">Route efficiency: —</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quick Actions</h2>
+                <p class="card-subtitle">Jump directly to platform management views</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="loadAdminData()">Refresh Data</button>
+            </div>
+            <div class="flex-gap">
+              <button class="btn btn-outline btn-sm" onclick="switchAdminView('accounts')">Manage Organization Accounts</button>
+              <button class="btn btn-outline btn-sm" onclick="switchAdminView('models')">Inspect Model Diagnostics</button>
+              <button class="btn btn-outline btn-sm" onclick="switchAdminView('audit')">Review Audit Log</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: ACCOUNTS -->
+        <section id="admin-view-accounts" class="tab-panel" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Organization Accounts</h2>
+                <p class="card-subtitle">Activate or deactivate platform users</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="loadAdminData()">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Organization</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: MODEL HEALTH -->
+        <section id="admin-view-models" class="tab-panel" role="tabpanel">
+          <div class="grid-3 mb-2" id="ml-summary-cards">
+            <div class="kpi-card">
+              <div class="kpi-label">Demand Forecasting Model</div>
+              <div class="kpi-value" id="metric-demand-r2">—</div>
+              <div class="kpi-meta" id="metric-demand-meta">Loading metrics...</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Cold-Chain Risk Model</div>
+              <div class="kpi-value" id="metric-ops-acc">—</div>
+              <div class="kpi-meta" id="metric-ops-meta">Loading metrics...</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Milk Quality Classifier</div>
+              <div class="kpi-value" id="metric-lab-acc">—</div>
+              <div class="kpi-meta" id="metric-lab-meta">Loading metrics...</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Model Evaluation Diagnostics</h2>
+                <p class="card-subtitle">Validation benchmarks for active forecasting and quality models</p>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <h4 class="mb-1" style="font-size:0.84rem;color:var(--ink-secondary);">Demand Forecast Accuracy</h4>
+                <img class="report-img" src="/reports/demand_evaluation.png" alt="Demand Evaluation Chart" />
+              </div>
+              <div>
+                <h4 class="mb-1" style="font-size:0.84rem;color:var(--ink-secondary);">Cold-Chain Risk Matrix</h4>
+                <img class="report-img" src="/reports/spoilage_operational_cm.png" alt="Operational Spoilage Confusion Matrix" />
+              </div>
+              <div>
+                <h4 class="mb-1" style="font-size:0.84rem;color:var(--ink-secondary);">Milk Quality Matrix</h4>
+                <img class="report-img" src="/reports/spoilage_lab_cm.png" alt="Lab Milk Quality Confusion Matrix" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: AUDIT LOG -->
+        <section id="admin-view-audit" class="tab-panel" role="tabpanel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Dispatch &amp; Allocation Audit Log</h2>
+                <p class="card-subtitle">Recent automated allocation runs and routing decisions</p>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="loadAdminData()">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Run ID</th>
+                    <th>Order</th>
+                    <th>Trigger</th>
+                    <th>Mode</th>
+                    <th>Summary</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-logs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-    <div class="topbar-right">
-      <span id="ws-status-pill" class="ws-pill offline"><span class="ws-dot"></span> Connecting...</span>
-      <span class="badge badge-role">Platform Admin</span>
-      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Live Feed</button>
-      <button class="btn btn-outline-light btn-sm" onclick="AccountModal.open()">Account</button>
-      <a class="btn btn-outline-light btn-sm" href="/company.html">Distributor View</a>
-      <button class="btn btn-outline-light btn-sm" onclick="API.logout()">Sign Out</button>
-    </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <!-- Live System Health Monitor -->
-    <div id="admin-health-banner" class="alert-banner mb-2">Checking live system health, database connectivity, and ML artifacts...</div>
-
-    <!-- Live Cold-Chain Impact & ROI Strip -->
-    <section class="grid-4 mb-2">
-      <div class="kpi-card emerald">
-        <div class="kpi-label">Cartons Protected</div>
-        <div class="kpi-value" id="adm-protected">-</div>
-        <div class="kpi-meta" id="adm-waste">Est. Waste Reduction: -</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Est. Cost Saved</div>
-        <div class="kpi-value" id="adm-cost">-</div>
-        <div class="kpi-meta" id="adm-cost-usd">Cold-chain value preserved</div>
-      </div>
-      <div class="kpi-card amber">
-        <div class="kpi-label">Adaptive Re-Allocations</div>
-        <div class="kpi-value" id="adm-adapt">-</div>
-        <div class="kpi-meta" id="adm-fefo">FEFO Compliance: -</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Avg Delivery Distance</div>
-        <div class="kpi-value" id="adm-dist">-</div>
-        <div class="kpi-meta" id="adm-eff">Route Efficiency Saved: -</div>
-      </div>
-    </section>
-
-    <!-- ML Performance KPIs -->
-    <section class="grid-3 mb-2" id="ml-summary-cards">
-      <div class="kpi-card">
-        <div class="kpi-label">Agent 1: Demand Model (Weekly Pipeline)</div>
-        <div class="kpi-value" id="metric-demand-r2">-</div>
-        <div class="kpi-meta" id="metric-demand-meta">Loading metrics...</div>
-      </div>
-      <div class="kpi-card emerald">
-        <div class="kpi-label">Agent 2 (Operational): Cold-Chain Risk</div>
-        <div class="kpi-value" id="metric-ops-acc">-</div>
-        <div class="kpi-meta" id="metric-ops-meta"><span class="badge badge-telemetry">5-Category Cold-Chain</span> Loading...</div>
-      </div>
-      <div class="kpi-card amber">
-        <div class="kpi-label">Agent 2 (Lab QC): Milk Quality Classifier</div>
-        <div class="kpi-value" id="metric-lab-acc">-</div>
-        <div class="kpi-meta" id="metric-lab-meta"><span class="badge badge-authentic">Physicochemical QC</span> Loading...</div>
-      </div>
-    </section>
-
-    <!-- User Management -->
-    <section class="card mb-2">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Registered Platform Accounts</h2>
-          <p class="card-subtitle">Activate or deactivate user accounts</p>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="loadAdminData()">Refresh</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Organization</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="users-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Evaluation Charts Gallery -->
-    <section class="card mb-2">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Pre-Trained ML Model Evaluation Reports</h2>
-          <p class="card-subtitle">Rendered directly from <code>dairy_logistics_artifacts/reports/</code></p>
-        </div>
-      </div>
-      <div class="grid-3">
-        <div>
-          <h4 class="mb-1">Demand Prediction Evaluation</h4>
-          <img class="report-img" src="/reports/demand_evaluation.png" alt="Demand Evaluation Chart" />
-        </div>
-        <div>
-          <h4 class="mb-1">Operational Spoilage Confusion Matrix</h4>
-          <img class="report-img" src="/reports/spoilage_operational_cm.png" alt="Operational Spoilage Confusion Matrix" />
-        </div>
-        <div>
-          <h4 class="mb-1">Lab Milk Quality Confusion Matrix</h4>
-          <img class="report-img" src="/reports/spoilage_lab_cm.png" alt="Lab Milk Quality Confusion Matrix" />
-        </div>
-      </div>
-    </section>
-
-    <!-- LangGraph Workflow Audit Log -->
-    <section class="card">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">LangGraph Workflow Coordinator — Execution Audit Log</h2>
-          <p class="card-subtitle">Recent multi-agent runs, adaptive triggers, and selected warehouse/route decisions</p>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Run ID</th>
-              <th>Order</th>
-              <th>Trigger Reason</th>
-              <th>Algorithm</th>
-              <th>Result Summary</th>
-              <th>Timestamp</th>
-            </tr>
-          </thead>
-          <tbody id="audit-logs-tbody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- Live Activity Feed Drawer -->
-  <aside id="activity-drawer" class="activity-drawer">
+  <!-- Live Activity Drawer -->
+  <aside id="activity-drawer" class="activity-drawer" role="dialog" aria-label="System Events">
     <div class="activity-drawer-header">
-      <strong>Global Real-Time Event Stream</strong>
-      <button class="btn btn-outline-light btn-sm" onclick="LiveFeed.toggle()">Close</button>
+      <strong>System Events</strong>
+      <button class="btn btn-outline btn-sm" onclick="LiveFeed.toggle()">Close</button>
     </div>
     <div id="activity-feed-body" class="activity-drawer-body"></div>
   </aside>
 
   <script src="/js/api.js"></script>
   <script src="/js/admin.js"></script>
+  <script>
+    function switchAdminView(view) {
+      ["overview", "accounts", "models", "audit"].forEach((v) => {
+        const active = v === view;
+        const btn = document.getElementById(`adm-nav-${v}`);
+        const panel = document.getElementById(`admin-view-${v}`);
+        if (btn) {
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", String(active));
+        }
+        if (panel) panel.classList.toggle("active", active);
+      });
+    }
+  </script>
 </body>
 </html>

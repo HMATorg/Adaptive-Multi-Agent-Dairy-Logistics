@@ -378,3 +378,11 @@ function escapeHtml(str) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 }
+
+/* Global Keyboard Accessibility: Close open modals and drawers on Escape */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".modal-backdrop.open, .activity-drawer.open").forEach((el) => {
+    el.classList.remove("open");
+  });
+});
